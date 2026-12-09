@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Petualangan KA – Pertemuan 1</title>
+<meta name="claude:search" content="Game belajar interaktif untuk siswa SD kelas V tentang pengenalan Kecerdasan Artifisial (KA). Ada empat level: tebak KA atau bukan, mengenali pola, mengelompokkan benda, dan kuis. Dilengkapi poin, nyawa, bintang, dan lencana seperti game edukasi.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef4ff;--card:#fff;--ink:#1d2a44;--muted:#5b6a87;--pri:#4f46e5;--priInk:#fff;--ok:#16a34a;--okBg:#dcfce7;--bad:#dc2626;--badBg:#fee2e2;--line:#d8e0f0;--gold:#f59e0b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10162a;--card:#1a2340;--ink:#e8edfb;--muted:#9aa8c9;--pri:#818cf8;--priInk:#10162a;--ok:#4ade80;--okBg:#12351f;--bad:#f87171;--badBg:#3b1717;--line:#2c3860;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10162a;--card:#1a2340;--ink:#e8edfb;--muted:#9aa8c9;--pri:#818cf8;--priInk:#10162a;--ok:#4ade80;--okBg:#12351f;--bad:#f87171;--badBg:#3b1717;--line:#2c3860;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Trebuchet MS",system-ui,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:14px}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700;font-size:15px}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:14px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pri),var(--gold));transition:width .4s}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px;text-align:center}
+h1{font-size:28px;margin:6px 0}h2{font-size:22px;margin:4px 0 8px}p{margin:8px 0}
+.big{font-size:76px;line-height:1.1;margin:6px 0}
+.muted{color:var(--muted)}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--pri);color:var(--priInk);border:0;border-radius:14px;padding:12px 22px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.25);margin-top:10px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:12px;font-weight:700;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--pri)}
+.opt.ok{background:var(--okBg);border-color:var(--ok)}.opt.no{background:var(--badBg);border-color:var(--bad)}
+.opts.row{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}.opts.row .opt{text-align:center}
+.fb{margin-top:12px;padding:12px;border-radius:14px;text-align:left;font-size:16px}
+.fb.ok{background:var(--okBg)}.fb.no{background:var(--badBg)}
+.stars{font-size:38px;letter-spacing:4px}
+.badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.badge{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:30px;background:var(--bg);border:3px dashed var(--line);filter:grayscale(1);opacity:.5}
+.badge.on{filter:none;opacity:1;border:3px solid var(--gold)}
+.steps{display:grid;gap:8px;text-align:left;margin:12px 0}
+.steps div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.sa{text-align:left;margin-top:10px}.sa .rate{display:flex;gap:6px;margin:4px 0 10px}
+.sa .rate button{flex:1;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 0;font-weight:700}
+.sa .rate button.on{background:var(--pri);color:var(--priInk);border-color:var(--pri)}
+.pop{animation:pop .35s}@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media (prefers-reduced-motion:reduce){.pop,.shake{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top" id="hud" hidden>
+    <span class="chip" id="hLvl"></span><span class="chip" id="hXp"></span><span class="chip" id="hHp"></span><span class="chip" id="hSt"></span>
+  </div>
+  <div class="bar" id="barW" hidden><i id="bar"></i></div>
+  <div id="app"></div>
+</div>
+<script>
+var LV=[
+{n:"Tebak KA atau Bukan?",ic:"🔍",bd:"🔍",bn:"Detektif KA",intro:"Lihat benda atau teknologi ini. Menurutmu, apakah memakai Kecerdasan Artifisial (KA)?",
+ qs:[
+ {v:"💡",p:"Saklar lampu",o:["KA","Bukan KA"],a:1,e:"Saklar hanya menyambung dan memutus listrik. Dia tidak belajar dari data."},
+ {v:"📺",p:"Rekomendasi video di YouTube Kids",o:["KA","Bukan KA"],a:0,e:"Sistemnya mempelajari video yang sering kamu tonton, lalu menebak video lain yang kamu suka."},
+ {v:"🧮",p:"Kalkulator",o:["KA","Bukan KA"],a:1,e:"Kalkulator menghitung dengan rumus tetap. Dia tidak belajar dari pengalaman."},
+ {v:"🌀",p:"Kipas angin",o:["KA","Bukan KA"],a:1,e:"Kipas hanya berputar saat dinyalakan. Tidak ada data yang dipelajari."},
+ {v:"🚗",p:"Mobil tanpa sopir",o:["KA","Bukan KA"],a:0,e:"Dengan kamera dan sensor, mobil mengenali jalan dan rambu, lalu mengambil keputusan sendiri."}]},
+{n:"Pemburu Pola",ic:"🧩",bd:"🧩",bn:"Pemburu Pola",intro:"KA hebat mengenali pola. Yuk, tebak pola berikutnya seperti KA!",
+ qs:[
+ {v:"2 , 4 , 6 , 8 , ?",p:"Angka berapa selanjutnya?",o:["9","10","12"],a:1,e:"Polanya naik 2 setiap kali. Setelah 8 adalah 10."},
+ {v:"🔴 🔵 🔴 🔵 🔴 ?",p:"Warna apa selanjutnya?",o:["🔴","🔵","🟢"],a:1,e:"Warnanya bergantian merah, biru. Setelah merah adalah biru."},
+ {v:"5 , 10 , 15 , 20 , ?",p:"Angka berapa selanjutnya?",o:["22","25","30"],a:1,e:"Polanya naik 5 setiap kali. Setelah 20 adalah 25."},
+ {v:"🟢 🟢 🟡 🟢 🟢 🟡 🟢 🟢 ?",p:"Warna apa selanjutnya?",o:["🟢","🔵","🟡"],a:2,e:"Polanya dua hijau lalu satu kuning, berulang. Jadi selanjutnya kuning."}]},
+{n:"Si Pengelompok",ic:"🗂️",bd:"🗂️",bn:"Si Pengelompok",intro:"KA mengklasifikasikan benda berdasarkan ciri. Kelompokkan gambar ini ke kategori yang tepat!",
+ qs:[
+ {v:"🥦",p:"Brokoli masuk kelompok apa?",o:["Sayur","Buah","Hewan"],a:0,e:"Brokoli adalah sayuran hijau."},
+ {v:"🍌",p:"Pisang masuk kelompok apa?",o:["Sayur","Buah","Hewan"],a:1,e:"Pisang adalah buah."},
+ {v:"🐴",p:"Kuda masuk kelompok apa?",o:["Sayur","Buah","Hewan"],a:2,e:"Kuda adalah hewan."},
+ {v:"🍆",p:"Terong masuk kelompok apa?",o:["Sayur","Buah","Hewan"],a:0,e:"Terong dimasak sebagai sayur."},
+ {v:"🍇",p:"Anggur masuk kelompok apa?",o:["Sayur","Buah","Hewan"],a:1,e:"Anggur adalah buah."},
+ {v:"🐱",p:"Kucing masuk kelompok apa?",o:["Sayur","Buah","Hewan"],a:2,e:"Kucing adalah hewan."}]},
+{n:"Kuis Juara KA",ic:"🏆",bd:"🏆",bn:"Juara KA",intro:"Level terakhir! Jawab pertanyaan untuk membuktikan kamu paham KA.",
+ qs:[
+ {v:"🧠",p:"KA bekerja dengan cara...",o:["Mempelajari data, mengenali pola, lalu membuat prediksi","Berpikir dan merasa seperti manusia","Hanya menunggu perintah tanpa data"],a:0,e:"KA belajar dari data, mengenali pola, dan membuat prediksi."},
+ {v:"📱",p:"Mana contoh KA dalam kehidupan sehari-hari?",o:["Pensil","HP yang mengenali wajah pemiliknya","Penggaris"],a:1,e:"Pengenalan wajah adalah KA karena belajar mengenali pola wajah."},
+ {v:"🤝",p:"Salah satu manfaat KA bagi manusia adalah...",o:["Membuat manusia tidak perlu belajar","Membantu pekerjaan manusia jadi lebih cepat dan mudah","Menggantikan semua manusia"],a:1,e:"KA adalah alat bantu, misalnya merekomendasikan video atau mengemudikan mobil."},
+ {v:"❓",p:"Apakah KA punya pikiran dan perasaan sendiri?",o:["Ya, sama seperti manusia","Tidak, KA bekerja berdasarkan data dan pola","Ya, tapi hanya saat malam"],a:1,e:"KA tidak punya emosi dan pikiran sendiri. Dia hanya tahu apa yang diajarkan lewat data."}]}
+];
+var S={}, app=document.getElementById("app");
+function $(i){return document.getElementById(i)}
+function hud(){var on=S.l!==undefined&&S.l<LV.length;$("hud").hidden=!on;$("barW").hidden=!on;if(!on)return;
+ $("hLvl").textContent="Level "+(S.l+1)+"/"+LV.length;$("hXp").textContent="⭐ "+S.xp+" poin";
+ $("hHp").textContent=S.hp>0?"❤️".repeat(S.hp)+"🤍".repeat(3-S.hp):"💔";$("hSt").textContent="🔥 "+S.st;
+ $("bar").style.width=(S.l*100/LV.length+(S.q*100/LV.length/LV[S.l].qs.length))+"%"}
+function start(){S={l:0,q:0,xp:0,hp:3,st:0,base:0,bd:[],stars:[],sa:{}};intro()}
+function home(){S={};$("hud").hidden=true;$("barW").hidden=true;
+ app.innerHTML='<div class="card pop"><div class="big">🤖</div><h1>Petualangan KA</h1><p class="muted">Pertemuan 1 · Pengenalan Kecerdasan Artifisial<br>Koding dan KA · Kelas V SD</p>'+
+ '<div class="steps"><div>🔍 Tebak mana yang KA</div><div>🧩 Kenali pola seperti KA</div><div>🗂️ Kelompokkan benda</div><div>🏆 Kuis Juara KA</div></div>'+
+ '<p>Kumpulkan <b>poin</b>, jaga <b>3 nyawa</b>, raih <b>bintang</b> dan <b>lencana</b>!</p><button class="btn" id="go">Mulai Petualangan 🚀</button></div>';
+ $("go").onclick=start}
+function intro(){var L=LV[S.l];S.q=0;S.hp=3;S.st=0;S.base=S.xp;hud();
+ app.innerHTML='<div class="card pop"><div class="big">'+L.ic+'</div><h2>Level '+(S.l+1)+': '+L.n+'</h2><p>'+L.intro+'</p><p class="muted">Hadiah: lencana '+L.bd+' '+L.bn+'</p><button class="btn" id="go">Ayo Mulai!</button></div>';
+ $("go").onclick=ask}
+function ask(){var L=LV[S.l],q=L.qs[S.q];hud();var row=q.o.length==2||q.o[0].length<9;
+ app.innerHTML='<div class="card pop"><div class="muted">Soal '+(S.q+1)+' dari '+L.qs.length+'</div><div class="big">'+q.v+'</div><h2>'+q.p+'</h2><div class="opts'+(row?' row':'')+'" id="o"></div><div id="fb"></div></div>';
+ q.o.forEach(function(t,i){var b=document.createElement("button");b.className="opt";b.textContent=t;b.onclick=function(){pick(i,b)};$("o").appendChild(b)})}
+function pick(i,b){var L=LV[S.l],q=L.qs[S.q],ok=i==q.a,bs=document.querySelectorAll(".opt");
+ bs.forEach(function(x){x.disabled=true});bs[q.a].classList.add("ok");
+ var msg;
+ if(ok){S.st++;var g=10+(S.st>=3?5:0);S.xp+=g;msg="🎉 Benar! +"+g+" poin"+(S.st>=3?" (bonus beruntun 🔥)":"")}
+ else{b.classList.add("no");b.parentNode.classList.add("shake");S.st=0;S.hp--;msg="😅 Belum tepat. Nyawa berkurang."}
+ hud();
+ $("fb").innerHTML='<div class="fb '+(ok?"ok":"no")+'"><b>'+msg+'</b><br>'+q.e+'</div><button class="btn" id="nx">'+(S.hp<=0?"Lanjut":"Lanjut ➜")+'</button>';
+ $("nx").onclick=function(){if(S.hp<=0)return over();S.q++;S.q>=L.qs.length?done():ask()}}
+function over(){S.xp=S.base;hud();
+ app.innerHTML='<div class="card pop"><div class="big">💔</div><h2>Nyawa habis!</h2><p>Tenang, KA juga belajar dari kesalahan. Yuk coba lagi level ini dan jadi lebih akurat!</p><button class="btn" id="go">Coba Lagi 🔁</button></div>';
+ $("go").onclick=intro}
+function done(){var L=LV[S.l];S.bd.push(L.bd);S.stars.push(S.hp);S.q=L.qs.length;hud();
+ app.innerHTML='<div class="card pop"><div class="big">'+L.bd+'</div><h2>Level selesai!</h2><div class="stars">'+"⭐".repeat(S.hp)+"☆".repeat(3-S.hp)+'</div><p>Lencana <b>'+L.bn+'</b> didapat!</p><p class="muted">Total poin: '+S.xp+'</p><button class="btn" id="go">'+(S.l<LV.length-1?"Level Berikutnya ➜":"Lihat Hasil 🏆")+'</button></div>';
+ $("go").onclick=function(){S.l++;S.l<LV.length?intro():fin()}}
+var SA=["Saya sudah memahami apa itu Kecerdasan Artifisial.","Saya memahami contoh-contoh KA dalam kehidupan sehari-hari.","Saya memahami bagaimana cara KA bekerja."],
+ LB=["Belum paham","Masih bingung","Paham","Sangat paham"];
+function fin(){hud();var max=LV.reduce(function(a,l){return a+l.qs.length*10},0),t=S.stars.reduce(function(a,b){return a+b},0),
+ rank=S.xp>=max*0.9?"Master KA 🧙":S.xp>=max*0.7?"Ahli KA 🦸":"Penjelajah KA 🧭";
+ var h='<div class="card pop"><div class="big">🎓</div><h1>Selamat!</h1><p>Kamu mendapat gelar <b>'+rank+'</b></p><p>⭐ <b>'+S.xp+'</b> poin · '+t+'/'+(LV.length*3)+' bintang</p><div class="badges">'+
+ LV.map(function(l){return '<div class="badge on" title="'+l.bn+'">'+l.bd+'</div>'}).join("")+'</div>'+
+ '<p class="muted">KA bekerja berdasarkan data dan pola, bukan karena punya pikiran sendiri.</p><div class="sa"><h2>Penilaian Diri: Saya dan KA</h2>';
+ SA.forEach(function(s,i){h+='<div>'+s+'</div><div class="rate">'+[1,2,3,4].map(function(n){return '<button data-i="'+i+'" data-n="'+n+'" title="'+LB[n-1]+'">'+n+'</button>'}).join("")+'</div>'});
+ h+='<div class="muted">1 = Belum paham · 2 = Masih bingung · 3 = Paham · 4 = Sangat paham</div></div><button class="btn" id="go">Main Lagi 🔁</button></div>';
+ app.innerHTML=h;$("go").onclick=start;
+ document.querySelectorAll(".rate button").forEach(function(b){b.onclick=function(){
+  document.querySelectorAll('.rate button[data-i="'+b.dataset.i+'"]').forEach(function(x){x.classList.remove("on")});b.classList.add("on")}})}
+home();
+</script>
+</body>
+</html>
